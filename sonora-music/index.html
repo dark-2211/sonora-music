@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONORA — Interactive Music Streaming Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-bar"></span>
+          <span class="logo-bar"></span>
+          <span class="logo-bar"></span>
+          <span class="logo-bar"></span>
+        </div>
+        <div>
+          <span class="brand-name">SONORA</span>
+          <span class="brand-tag">Hi-Fi Stream</span>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-group">
+        <p class="nav-label">Explore</p>
+        <button class="nav-item active" data-view="discover">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Discover</span>
+        </button>
+        <button class="nav-item" data-view="albums">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Albums</span>
+        </button>
+        <button class="nav-item" data-view="playlists">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15V6M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM12 12H3M16 6H3M12 18H3"/></svg>
+          <span>Curated Playlists</span>
+        </button>
+        <button class="nav-item" data-view="artists">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Artists</span>
+        </button>
+      </nav>
+
+      <nav class="nav-group">
+        <p class="nav-label">Library</p>
+        <button class="nav-item" data-view="liked">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Liked Tracks</span>
+          <span id="liked-count-badge" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-group sidebar-playlists">
+        <p class="nav-label">Editorial Picks</p>
+        <div id="sidebar-playlist-links" class="sidebar-playlist-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="toggle-inspector-btn" class="inspector-pill" title="View live HTML5 Audio API events">
+          <span class="pulse-dot"></span>
+          <span>Audio API Telemetry</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="search" placeholder="Search tracks, albums, playlists, or artists..." autocomplete="off" />
+            <button id="clear-search-btn" class="clear-search hidden" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="genre-filters" class="genre-pills" role="tablist" aria-label="Filter by genre">
+            <button class="genre-pill active" data-genre="All">All</button>
+            <button class="genre-pill" data-genre="Synthwave">Synthwave</button>
+            <button class="genre-pill" data-genre="Lo-Fi">Lo-Fi</button>
+            <button class="genre-pill" data-genre="Ambient">Ambient</button>
+            <button class="genre-pill" data-genre="Deep House">Deep House</button>
+            <button class="genre-pill" data-genre="Neo-Classical">Neo-Classical</button>
+          </div>
+          <button id="toggle-queue-btn" class="btn-ghost" title="Toggle Now Playing & Queue">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h12M3 18h8M17 14l4 3-4 3v-6Z"/></svg>
+            <span class="hide-sm">Queue</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content + Right Queue Drawer -->
+      <div class="workspace-body">
+        <main id="main-content" class="main-content" tabindex="-1"></main>
+
+        <!-- Slide-over / Side Panel: Now Playing Waveform & Up Next Queue -->
+        <aside id="queue-drawer" class="queue-drawer" aria-label="Playback Queue and Waveform">
+          <div class="drawer-header">
+            <h3>Now Playing &amp; Queue</h3>
+            <button id="close-queue-btn" class="icon-btn" aria-label="Close queue panel">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div id="drawer-now-playing" class="drawer-now-playing">
+            <div class="drawer-art-wrap">
+              <img id="drawer-art" src="" alt="Current track artwork" />
+            </div>
+            <div class="drawer-track-meta">
+              <h4 id="drawer-title">Select a track</h4>
+              <p id="drawer-artist">Ready to stream</p>
+              <span id="drawer-spec" class="mono-badge">HTML5 Audio • 44.1kHz</span>
+            </div>
+          </div>
+
+          <div class="drawer-visualizer-box">
+            <div class="visualizer-header">
+              <span>Live Simulated Waveform</span>
+              <span id="visualizer-state" class="mono-dim">IDLE</span>
+            </div>
+            <canvas id="live-spectrum-canvas" width="320" height="84" aria-label="Live audio waveform visualizer"></canvas>
+          </div>
+
+          <div class="drawer-queue-section">
+            <div class="queue-section-head">
+              <span>Up Next</span>
+              <span id="queue-count" class="mono-dim">0 tracks</span>
+            </div>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- HTML5 Audio API Telemetry Drawer (Optional Live Event Inspector) -->
+    <aside id="telemetry-panel" class="telemetry-panel hidden" aria-label="HTML5 Audio API Event Monitor">
+      <div class="telemetry-header">
+        <div>
+          <h4>HTML5 Audio API Monitor</h4>
+          <p>Live <code>HTMLMediaElement</code> events &amp; state</p>
+        </div>
+        <button id="close-inspector-btn" class="icon-btn" aria-label="Close monitor">&times;</button>
+      </div>
+      <div class="telemetry-metrics">
+        <div class="metric-cell">
+          <span class="metric-label">currentTime</span>
+          <span id="tel-time" class="metric-val">0.00s</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">duration</span>
+          <span id="tel-duration" class="metric-val">0.00s</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">volume</span>
+          <span id="tel-volume" class="metric-val">0.80</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">readyState</span>
+          <span id="tel-ready" class="metric-val">0</span>
+        </div>
+      </div>
+      <div id="telemetry-log" class="telemetry-log"></div>
+    </aside>
+
+    <!-- Persistent Bottom Audio Player Bar -->
+    <footer class="player-bar" role="region" aria-label="Persistent Audio Player">
+      <!-- Track Info -->
+      <div class="player-track">
+        <button id="player-art-btn" class="player-art-btn" title="Open album">
+          <img id="player-art" src="" alt="Album artwork" />
+          <div id="player-art-eq" class="art-eq hidden" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </button>
+        <div class="player-meta">
+          <button id="player-title-btn" class="player-title">Select a track to play</button>
+          <button id="player-artist-btn" class="player-artist">SONORA Studio</button>
+        </div>
+        <button id="player-like-btn" class="icon-btn like-btn" aria-label="Like track" title="Save to Liked Tracks">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </button>
+      </div>
+
+      <!-- Center Transport + Interactive Waveform & Seek Slider -->
+      <div class="player-center">
+        <div class="transport-controls">
+          <button id="btn-shuffle" class="icon-btn control-secondary" aria-label="Toggle shuffle" title="Shuffle">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button id="btn-prev" class="icon-btn control-nav" aria-label="Previous track" title="Previous (P)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="btn-play-pause" class="play-pause-btn" aria-label="Play" title="Play / Pause (Space)">
+            <svg id="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button id="btn-next" class="icon-btn control-nav" aria-label="Next track" title="Next (N)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 18h2V6h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+          <button id="btn-repeat" class="icon-btn control-secondary" aria-label="Toggle repeat" title="Repeat: Off">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span id="repeat-one-badge" class="repeat-one hidden">1</span>
+          </button>
+        </div>
+
+        <div class="progress-row">
+          <span id="time-current" class="time-label">0:00</span>
+          <div class="seek-waveform-wrap">
+            <canvas id="seek-waveform-canvas" width="520" height="28" aria-hidden="true"></canvas>
+            <input
+              id="seek-slider"
+              class="range-slider seek-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="0.05"
+              value="0"
+              aria-label="Seek audio position"
+            />
+          </div>
+          <span id="time-duration" class="time-label">0:00</span>
+        </div>
+      </div>
+
+      <!-- Volume & Extra Controls -->
+      <div class="player-right">
+        <button id="btn-mini-visualizer" class="icon-btn" aria-label="Toggle waveform queue panel" title="Waveform & Queue">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></svg>
+        </button>
+        <div class="volume-control">
+          <button id="btn-mute" class="icon-btn" aria-label="Mute or unmute" title="Mute (M)">
+            <svg id="icon-vol-high" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-vol-muted" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <input
+            id="volume-slider"
+            class="range-slider volume-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.8"
+            aria-label="Volume"
+          />
+          <span id="volume-pct" class="volume-pct">80%</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="js/artwork.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/synth-audio.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/waveform.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
